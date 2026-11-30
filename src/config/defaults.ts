@@ -49,6 +49,7 @@ export const themeComponentNames = [
   'Breadcrumbs',
   'RightToc',
   'BackToTop',
+  'CollapseAll',
   'SearchModal',
   'AccountMenu',
   'ThemeMenu',

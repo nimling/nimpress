@@ -542,6 +542,7 @@
           "Breadcrumbs",
           "RightToc",
           "BackToTop",
+          "CollapseAll",
           "SearchModal",
           "AccountMenu",
           "ThemeMenu",

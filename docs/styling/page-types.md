@@ -153,6 +153,7 @@ Hero bands, changelog entries, roadmap timelines, database pages, and the compon
 | Class |
 |---|
 | `np-changelog` |
+| `np-changelog-actions` |
 | `np-changelog-body` |
 | `np-changelog-chev` |
 | `np-changelog-description` |

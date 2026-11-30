@@ -14,9 +14,23 @@ test('the changelog collection expands an entry from its hash', async ({ page })
   expect(errors).toEqual([])
 })
 
+test('the changelog collection expands and collapses every entry', async ({ page }) => {
+  const errors = await open(page, 'changelog')
+  await expect(page.locator('.np-changelog-section').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Expand every entry' }).click()
+  await expect(page.locator('.np-changelog-section:not(.open)')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Collapse every entry' }).click()
+  await expect(page.locator('.np-changelog-section.open')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
 test('the openapi example lists operations', async ({ page }) => {
   const errors = await open(page, 'examples/openapi')
   await expect(page.locator('.np-op-summary').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Collapse every group' }).click()
+  await expect(page.locator('.np-tag-card:not(.collapsed)')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Expand every group' }).click()
+  await expect(page.locator('.np-tag-card.collapsed')).toHaveCount(0)
   expect(errors).toEqual([])
 })
 

@@ -7,6 +7,7 @@
   import { setupHashSpy } from '../framework/hashSpy'
   import StockRightToc from '../layout/RightToc.svelte'
   import StockBackToTop from '../layout/BackToTop.svelte'
+  import StockCollapseAll from '../layout/CollapseAll.svelte'
   import StockMermaidBlock from './MermaidBlock.svelte'
   import StockD2Block from './D2Block.svelte'
   import StockMathBlock from './MathBlock.svelte'
@@ -26,6 +27,7 @@
   const SubscribeDialog = themed('SubscribeDialog', StockSubscribeDialog)
   const RightToc = themed('RightToc', StockRightToc)
   const BackToTop = themed('BackToTop', StockBackToTop)
+  const CollapseAll = themed('CollapseAll', StockCollapseAll)
   const CodeBlock = themed('CodeBlock', StockCodeBlock)
   const CodeGroup = themed('CodeGroup', StockCodeGroup)
   const Tabs = themed('Tabs', StockTabs)
@@ -90,6 +92,13 @@
   function toggle(e: ChangelogEntry, i: number) {
     const k = keyOf(e, i)
     openMap = { ...openMap, [k]: !isOpen(e, i) }
+  }
+
+  const allCollapsed = $derived(entries.every((e, i) => !isOpen(e, i)))
+
+  function toggleAll() {
+    const open = allCollapsed
+    openMap = Object.fromEntries(entries.map((e, i) => [keyOf(e, i), open]))
   }
 
   function readHash(): string {
@@ -315,14 +324,19 @@
 <div class="np-changelog-hero">
   <div class="np-changelog-hero-inner">
     <h1 class="np-changelog-title">{page.frontmatter.title}</h1>
-    {#if feedEnabled}
-      <button type="button" class="np-subscribe-btn" onclick={() => (subscribeOpen = true)}>
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-          <path d="M6.18 17.82a2.18 2.18 0 1 1-4.36 0 2.18 2.18 0 0 1 4.36 0zM1.82 8.73v3.09c5.72 0 10.36 4.64 10.36 10.36h3.09c0-7.43-6.02-13.45-13.45-13.45zM1.82 2.18v3.09c10.34 0 18.73 8.39 18.73 18.73h3.09C23.64 11.95 13.87 2.18 1.82 2.18z"/>
-        </svg>
-        <span class="np-subscribe-label">Subscribe</span>
-      </button>
-    {/if}
+    <div class="np-changelog-actions">
+      {#if entries.length}
+        <CollapseAll collapsed={allCollapsed} onclick={toggleAll} aria-label={allCollapsed ? 'Expand every entry' : 'Collapse every entry'} />
+      {/if}
+      {#if feedEnabled}
+        <button type="button" class="np-subscribe-btn" onclick={() => (subscribeOpen = true)}>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <path d="M6.18 17.82a2.18 2.18 0 1 1-4.36 0 2.18 2.18 0 0 1 4.36 0zM1.82 8.73v3.09c5.72 0 10.36 4.64 10.36 10.36h3.09c0-7.43-6.02-13.45-13.45-13.45zM1.82 2.18v3.09c10.34 0 18.73 8.39 18.73 18.73h3.09C23.64 11.95 13.87 2.18 1.82 2.18z"/>
+          </svg>
+          <span class="np-subscribe-label">Subscribe</span>
+        </button>
+      {/if}
+    </div>
   </div>
 </div>
 <div class="np-page-shell" class:has-rail={!hidden.has('toc') && tocHeadings.length > 0}>
@@ -463,10 +477,17 @@
     color: var(--np-text-primary);
   }
 
-  .np-subscribe-btn {
+  .np-changelog-actions {
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+
+  .np-subscribe-btn {
+    display: inline-flex;
+    align-items: center;
     gap: 6px;
     flex: 0 0 auto;
     border: 1px solid var(--np-border);

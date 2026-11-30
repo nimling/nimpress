@@ -6,6 +6,7 @@
   import StockSchema from './Schema.svelte'
   import StockTryDialog from './TryDialog.svelte'
   import StockBackToTop from '../layout/BackToTop.svelte'
+  import StockCollapseAll from '../layout/CollapseAll.svelte'
   import IconDownload from '../icons/IconDownload.svelte'
   import { configStore, withBase } from '../framework/configStore'
   import { setupHashSpy } from '../framework/hashSpy'
@@ -18,6 +19,7 @@
   const Schema = themed('Schema', StockSchema)
   const TryDialog = themed('TryDialog', StockTryDialog)
   const BackToTop = themed('BackToTop', StockBackToTop)
+  const CollapseAll = themed('CollapseAll', StockCollapseAll)
 
   let {
     spec,
@@ -290,16 +292,14 @@
         <div class="np-api-actions">
           {#if specUrl}
             <div class="np-api-download">
-              <button
-                type="button"
-                class="np-api-collapse-all np-tip"
+              <CollapseAll
                 aria-haspopup="menu"
                 aria-expanded={downloadOpen}
                 aria-label="Download the specification"
                 onclick={() => (downloadOpen = !downloadOpen)}
               >
                 <IconDownload size={14} />
-              </button>
+              </CollapseAll>
               {#if downloadOpen}
                 <div class="np-api-download-menu" role="menu">
                   <button type="button" role="menuitem" onclick={() => downloadSpec('yaml')}>
@@ -322,7 +322,7 @@
               {/if}
             </div>
           {/if}
-          <button type="button" class="np-api-collapse-all np-tip" onclick={toggleEndpoints} aria-label={endpointsCollapsed ? 'Expand every endpoint card' : 'Collapse every endpoint card'}>
+          <CollapseAll onclick={toggleEndpoints} aria-label={endpointsCollapsed ? 'Expand every endpoint card' : 'Collapse every endpoint card'}>
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 22v-6" />
               <path d="M12 8V2" />
@@ -338,18 +338,8 @@
                 <path d="m15 5-3 3-3-3" />
               {/if}
             </svg>
-          </button>
-          <button type="button" class="np-api-collapse-all np-tip" onclick={toggleAll} aria-label={allCollapsed ? 'Expand every group' : 'Collapse every group'}>
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              {#if allCollapsed}
-                <path d="m7 15 5 5 5-5" />
-                <path d="m7 9 5-5 5 5" />
-              {:else}
-                <path d="m7 20 5-5 5 5" />
-                <path d="m7 4 5 5 5-5" />
-              {/if}
-            </svg>
-          </button>
+          </CollapseAll>
+          <CollapseAll collapsed={allCollapsed} onclick={toggleAll} aria-label={allCollapsed ? 'Expand every group' : 'Collapse every group'} />
         </div>
       </div>
       {#if servers.length}
@@ -480,20 +470,6 @@
     align-items: center;
     gap: 4px;
   }
-  .np-api-collapse-all {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    color: var(--np-text-secondary);
-    background-color: var(--np-bg-surface);
-    border: 1px solid var(--np-border);
-    border-radius: var(--np-radius-sm);
-    cursor: pointer;
-    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-  }
   .np-api-download {
     position: relative;
     display: inline-flex;
@@ -537,15 +513,6 @@
   .np-api-download-error {
     color: var(--np-danger);
     font-size: 14px;
-  }
-
-  .np-api-collapse-all:hover {
-    color: var(--np-text-primary);
-    border-color: var(--np-brand);
-  }
-  .np-api-collapse-all:focus-visible {
-    outline: 2px solid var(--np-brand);
-    outline-offset: 2px;
   }
 
   .np-api-title {

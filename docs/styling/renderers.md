@@ -45,7 +45,6 @@ The OpenAPI reference surface, the DBML diagram, and the inline component frame.
 | Class |
 |---|
 | `np-api-actions` |
-| `np-api-collapse-all` |
 | `np-api-desc` |
 | `np-api-download-error` |
 | `np-api-download-menu` |

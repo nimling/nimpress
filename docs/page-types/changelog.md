@@ -56,6 +56,8 @@ All three files declare `title: Changelog` and `type: changelog`. The plugin gro
 
 5. The left sidebar adds one child entry per version under the collection page, each linking to the hash anchor.
 
+6. A control in the header, beside Subscribe, opens every entry when all are closed and closes them all otherwise. It is the control the OpenAPI page uses for its groups.
+
 ## Why this exists
 
 Authors maintain one markdown file per release in version control. The reader sees one page with the full history. Reviewing a release diff is a clean PR adding a new file rather than mutating a long shared document.

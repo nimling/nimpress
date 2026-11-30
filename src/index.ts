@@ -17,6 +17,7 @@ export { default as ThemeMenu } from './layout/ThemeMenu.svelte'
 export { default as RightToc } from './layout/RightToc.svelte'
 export { default as Breadcrumbs } from './layout/Breadcrumbs.svelte'
 export { default as BackToTop } from './layout/BackToTop.svelte'
+export { default as CollapseAll } from './layout/CollapseAll.svelte'
 
 export { default as Page } from './markdown/Page.svelte'
 export { default as ChangelogPage } from './markdown/ChangelogPage.svelte'

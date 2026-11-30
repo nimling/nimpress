@@ -63,6 +63,14 @@ The header, the sidebar, the breadcrumbs, the right rail, and the frame everythi
 | `np-back-to-top` |
 | `np-back-to-top-in` |
 
+## CollapseAll
+
+`src/layout/CollapseAll.svelte`, the expand and collapse control on the API page and the changelog page, and the download button on the API page.
+
+| Class |
+|---|
+| `np-api-collapse-all` |
+
 ## Breadcrumbs
 
 `src/layout/Breadcrumbs.svelte`
