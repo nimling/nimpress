@@ -73,7 +73,8 @@ export const userConfigSchema = z.object({
   dropdowns: z.record(z.object({
     title: z.string().optional(),
     description: z.string().optional(),
-    values: z.array(z.string()).optional()
+    values: z.array(z.string()).optional(),
+    header: z.boolean().optional()
   })).optional(),
   tabs: z.object({ linked: z.boolean().optional() }).optional(),
   images: z.object({ lightbox: z.boolean().optional() }).optional(),

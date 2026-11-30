@@ -668,7 +668,7 @@
       }
     },
     "dropdowns": {
-      "description": "Sidebar filters a reader picks from the header, a dropdown id to its title, description, and value order. Pages join one through the dropdown frontmatter block.",
+      "description": "Sidebar filters a reader picks from the sidebar footer, a dropdown id to its title, description, and value order. Pages join one through the dropdown frontmatter block.",
       "type": "object",
       "additionalProperties": {
         "type": "object",
@@ -687,6 +687,10 @@
               "type": "string"
             },
             "description": "Value order in the panel; values pages declare beyond it follow in the order they appear."
+          },
+          "header": {
+            "type": "boolean",
+            "description": "Shows the dropdown in the header on wide screens instead of the sidebar footer."
           }
         },
         "additionalProperties": false

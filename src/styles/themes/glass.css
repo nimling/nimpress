@@ -115,6 +115,10 @@
     outline-offset: 2px;
   }
 
+  html[data-np-theme="glass"] .np-search-input:focus-visible {
+    outline: none;
+  }
+
   html[data-np-theme="glass"] * {
     scrollbar-color: color-mix(in oklab, var(--np-brand) 30%, var(--np-border-strong)) transparent;
   }
@@ -415,7 +419,6 @@
     }
   }
 
-  html[data-np-theme="glass"] .np-dropdown-trigger,
   html[data-np-theme="glass"] .np-api-collapse-all {
     background-color: var(--np-glass-control);
     border-color: var(--np-glass-rim);
@@ -472,6 +475,13 @@
   }
 
   @media (max-width: 1024px) {
+    html[data-np-theme="glass"] .np-search-trigger {
+      border-color: transparent;
+      background-color: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
     html[data-np-theme="glass"] .np-main {
       padding-top: 0;
       scroll-timeline: none;

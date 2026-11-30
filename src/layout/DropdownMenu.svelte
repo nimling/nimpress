@@ -2,9 +2,9 @@
   import { configStore } from '../framework/configStore'
   import { dropdownSelection, selectDropdown } from '../framework/stores/dropdown'
 
-  let { placement = 'down' }: { placement?: 'down' | 'up' } = $props()
+  let { placement = 'down', ids }: { placement?: 'down' | 'up'; ids?: string[] } = $props()
 
-  const dropdowns = $derived($configStore.manifest?.dropdowns ?? [])
+  const dropdowns = $derived(($configStore.manifest?.dropdowns ?? []).filter((dropdown) => !ids || ids.includes(dropdown.id)))
 
   let openId = $state<string | null>(null)
   let root = $state<HTMLDivElement | undefined>(undefined)
@@ -37,7 +37,7 @@
   <div class="np-dropdown-menu np-dropdown-menu-{placement}" bind:this={root}>
     {#each dropdowns as dropdown (dropdown.id)}
       {@const selected = $dropdownSelection[dropdown.id]}
-      <div class="np-dropdown">
+      <div class="np-dropdown" class:np-dropdown-narrow={placement === 'up' && dropdown.header}>
         <button
           class="np-dropdown-trigger"
           aria-haspopup="menu"
@@ -85,23 +85,28 @@
     position: relative;
     min-width: 0;
   }
+  @media (min-width: 1025px) {
+    .np-dropdown-narrow {
+      display: none;
+    }
+  }
   .np-dropdown-trigger {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     width: 100%;
-    height: 34px;
-    padding: 0 10px 0 12px;
-    border: 1px solid var(--np-border);
-    border-radius: var(--np-radius-md);
-    background-color: var(--np-bg-surface);
+    height: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--np-radius-sm);
+    background: transparent;
     color: var(--np-text-secondary);
     font-size: 13.5px;
     line-height: 1;
     cursor: pointer;
   }
   .np-dropdown-trigger:hover {
-    border-color: var(--np-border-strong);
+    background-color: var(--np-bg-surface);
     color: var(--np-text-primary);
   }
   .np-dropdown-title {

@@ -6,6 +6,7 @@
   import StockBreadcrumbs from './Breadcrumbs.svelte'
   import StockThemeMenu from './ThemeMenu.svelte'
   import StockDropdownMenu from './DropdownMenu.svelte'
+  import { getPageDropdowns } from '../framework/stores/dropdown'
   import { themed } from '../framework/components'
 
   const AccountMenu = themed('AccountMenu', StockAccountMenu)
@@ -29,6 +30,10 @@
   const isDark = $derived($theme === 'dark')
   const route = $derived($resolvedRoute)
   const hidden = $derived(hiddenElements(config, route?.path ?? '/'))
+  const headerDropdowns = $derived.by(() => {
+    const relevant = getPageDropdowns(config.manifest?.sidebar ?? [], withoutBase(route?.path ?? '/'))
+    return (config.manifest?.dropdowns ?? []).filter((dropdown) => dropdown.header && relevant.includes(dropdown.id)).map((dropdown) => dropdown.id)
+  })
   const crumbPath = $derived.by(() => {
     if (hidden.has('path')) return ''
     const path = withoutBase(route?.path ?? '/')
@@ -70,9 +75,11 @@
   </div>
 
   <div class="np-actions">
-    <div class="np-header-dropdowns">
-      <DropdownMenu />
-    </div>
+    {#if headerDropdowns.length}
+      <div class="np-header-dropdowns">
+        <DropdownMenu ids={headerDropdowns} />
+      </div>
+    {/if}
 
     <button class="np-search-trigger" onclick={onOpenSearch}>
       <svg class="np-search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -277,9 +284,23 @@
     }
     .np-search-trigger {
       min-width: 0;
-      width: 36px;
+      width: 32px;
+      height: 32px;
       padding: 0;
       justify-content: center;
+      border: 0;
+      border-radius: var(--np-radius-sm);
+      background: transparent;
+    }
+    .np-search-trigger:hover {
+      background-color: var(--np-bg-surface);
+    }
+    .np-search-trigger .np-search-icon {
+      width: 18px;
+      height: 18px;
+    }
+    .np-search-trigger:hover .np-search-icon {
+      color: var(--np-text-primary);
     }
     .np-search-label,
     .np-search-trigger kbd { display: none; }

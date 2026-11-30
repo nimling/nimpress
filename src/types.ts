@@ -200,6 +200,7 @@ export interface Frontmatter {
   gateDenied?: string | 404
   link?: string
   description?: string
+  tagline?: string
   order?: number
   icon?: string
   sidebar?: { name: string; icon?: string; style?: string; path?: string }
@@ -284,6 +285,7 @@ export interface SidebarNode {
   collapsed?: boolean
   hidden?: boolean
   status?: string
+  tagline?: string
   dropdown?: Record<string, string[]>
   variants?: boolean
   items?: SidebarNode[]
@@ -321,6 +323,7 @@ export interface ManifestDropdown {
   title: string
   description?: string
   values: string[]
+  header?: boolean
 }
 
 export interface Manifest {
@@ -677,6 +680,8 @@ export interface NimpressDropdownConfig {
   description?: string
   /** Value order in the panel; values pages declare beyond it follow in the order they appear. @example ["Vue", "Svelte"] */
   values?: string[]
+  /** Shows the dropdown in the header on wide screens instead of the sidebar footer. */
+  header?: boolean
 }
 
 export interface NimpressTabsConfig {
@@ -703,7 +708,7 @@ export interface NimpressUserConfig {
   feedback?: NimpressFeedbackConfig
   /** Page status identifiers mapped to the label the sidebar mark carries, new and deprecated are present without configuration. @example { "beta": "Beta" } */
   status?: Record<string, string>
-  /** Sidebar filters a reader picks from the header, a dropdown id to its title, description, and value order. Pages join one through the dropdown frontmatter block. @example { "language": { "title": "Language", "values": ["Vue", "Svelte"] } } */
+  /** Sidebar filters a reader picks from the sidebar footer, a dropdown id to its title, description, and value order. Pages join one through the dropdown frontmatter block. @example { "language": { "title": "Language", "values": ["Vue", "Svelte"] } } */
   dropdowns?: Record<string, NimpressDropdownConfig>
   /** Content tab groups. linked selects the same label in every tab group on the site when one is clicked, remembered across pages. @example { "linked": true } */
   tabs?: NimpressTabsConfig

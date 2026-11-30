@@ -159,6 +159,7 @@ const frontmatterSchema = z.object({
   gate: z.string().optional(),
   link: z.string().optional(),
   description: z.string().optional(),
+  tagline: z.string().optional(),
   order: z.number().optional(),
   icon: z.string().optional(),
   sidebar: z.object({
@@ -2979,6 +2980,7 @@ export default function nimpress(inline?: Partial<NimpressUserConfig>): Plugin {
           collapsed: t.page.frontmatter.collapsed,
           hidden: pageDevOnly(t.page.frontmatter),
           status: t.page.frontmatter.status,
+          tagline: t.page.frontmatter.tagline,
           dropdown: pageDropdownValues(t.page)
         }
         const ownMeta = dirMeta.get(t.fullPath)
@@ -3130,8 +3132,8 @@ export default function nimpress(inline?: Partial<NimpressUserConfig>): Plugin {
   }
 
   function pageDropdownValues(p: ProcessedPage): Record<string, string[]> | undefined {
-    const entries = Object.entries(p.frontmatter.dropdown ?? {}).filter(([, d]) => d.value?.length)
-    return entries.length ? Object.fromEntries(entries.map(([id, d]) => [id, d.value!])) : undefined
+    const entries = Object.entries(p.frontmatter.dropdown ?? {})
+    return entries.length ? Object.fromEntries(entries.map(([id, d]) => [id, d.value ?? []])) : undefined
   }
 
   function buildDropdowns(includeGated = false): ManifestDropdown[] {
@@ -3140,7 +3142,7 @@ export default function nimpress(inline?: Partial<NimpressUserConfig>): Plugin {
       if (isBuildCommand && (pageExcludedFromBuild(p.frontmatter) || (!includeGated && isGated(p)))) continue
       for (const [id, d] of Object.entries(p.frontmatter.dropdown ?? {})) {
         const configured = resolved.dropdowns[id]
-        const entry = found.get(id) ?? { id, title: configured?.title ?? prettyDirName(id), description: configured?.description, values: [] }
+        const entry = found.get(id) ?? { id, title: configured?.title ?? prettyDirName(id), description: configured?.description, values: [], header: configured?.header }
         if (d.title && !configured?.title) entry.title = d.title
         if (d.description && !configured?.description) entry.description = d.description
         for (const value of d.value ?? []) if (!entry.values.includes(value)) entry.values.push(value)

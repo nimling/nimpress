@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <path id="n" d="M2.87 26 7.1 2h6l4.88 12 2.12-12h6l-4.23 24h-6l-4.89-12-2.11 12z"/>
+  </defs>
+
+  <use href="#n" fill="#1a0a05" stroke="#0a0503" stroke-width="1" stroke-linejoin="round" paint-order="stroke" transform="translate(3,3.6)"/>
+  <use href="#n" fill="#2a1108" stroke="#0a0503" stroke-width="1" stroke-linejoin="round" paint-order="stroke" transform="translate(2.25,2.7)"/>
+  <use href="#n" fill="#4a2114" stroke="#0a0503" stroke-width="1" stroke-linejoin="round" paint-order="stroke" transform="translate(1.5,1.8)"/>
+  <use href="#n" fill="#5a2a18" stroke="#0a0503" stroke-width="1" stroke-linejoin="round" paint-order="stroke" transform="translate(0.75,0.9)"/>
+  <use href="#n" fill="#CC785C" stroke="#1a0a05" stroke-width="1" stroke-linejoin="round" paint-order="stroke"/>
+</svg>

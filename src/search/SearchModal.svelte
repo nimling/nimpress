@@ -193,7 +193,10 @@
     tabindex="-1"
   >
     <div class="np-search-head">
-      <span class="np-search-icon" aria-hidden="true">⌕</span>
+      <svg class="np-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
       <div class="np-search-tokens">
         {#each chips as chip, i (chip)}
           <span class="np-search-chip">
@@ -295,7 +298,7 @@
     background-color: var(--np-bg);
   }
   .np-search-icon {
-    font-size: 18px;
+    flex: 0 0 auto;
     color: var(--np-text-muted);
   }
   .np-search-tokens {

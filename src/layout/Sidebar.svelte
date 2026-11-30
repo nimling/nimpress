@@ -3,7 +3,7 @@
   import { configStore } from '../framework/configStore'
   import { resolvedRoute } from 'sly-svelte-location-router'
   import { sidebarState, setGroupOpen } from '../framework/stores/sidebar'
-  import { dropdownSelection, filterSidebar } from '../framework/stores/dropdown'
+  import { dropdownSelection, filterSidebar, getPageDropdowns } from '../framework/stores/dropdown'
   import StockDropdownMenu from './DropdownMenu.svelte'
   import { withoutBase } from '../framework/configStore'
   import StockSidebarNode from './SidebarNode.svelte'
@@ -20,6 +20,10 @@
   const sidebar = $derived(filterSidebar($configStore.manifest?.sidebar ?? [], $dropdownSelection))
   const dropdowns = $derived($configStore.manifest?.dropdowns ?? [])
   const routePath = $derived(withoutBase($resolvedRoute?.path ?? '/'))
+
+  const relevant = $derived(getPageDropdowns($configStore.manifest?.sidebar ?? [], routePath))
+  const footer = $derived(dropdowns.filter((dropdown) => relevant.includes(dropdown.id)))
+  const headerIds = $derived(footer.filter((dropdown) => dropdown.header).map((dropdown) => dropdown.id))
 
   function findChain(
     nodes: SidebarNodeType[],
@@ -67,30 +71,35 @@
   {#each sidebar as node, i (node.link ?? node.slug ?? `root-${i}`)}
     <SidebarNode {node} depth={0} groupKey={node.link ?? node.slug ?? `root-${i}`} />
   {/each}
-  {#if dropdowns.length}
-    <div class="np-sidebar-foot">
-      <DropdownMenu placement="up" />
+  {#if footer.length}
+    <div class="np-sidebar-foot" class:np-sidebar-foot-narrow={headerIds.length === footer.length}>
+      <DropdownMenu placement="up" ids={footer.map((dropdown) => dropdown.id)} />
     </div>
   {/if}
 </nav>
 
 <style>
   .np-sidebar {
+    display: flex;
+    flex-direction: column;
     padding: 24px 16px;
     font-size: 14px;
   }
-  .np-sidebar-foot {
-    display: none;
+  .np-sidebar > :global(*) {
+    flex-shrink: 0;
   }
-  @media (max-width: 1024px) {
-    .np-sidebar-foot {
-      position: sticky;
-      bottom: -24px;
-      display: flex;
-      margin: 24px -16px -24px;
-      padding: 12px 16px;
-      border-top: 1px solid var(--np-border);
-      background-color: var(--np-bg);
+  .np-sidebar-foot {
+    position: sticky;
+    bottom: -24px;
+    display: flex;
+    margin: auto -16px -24px;
+    padding: 8px 16px;
+    border-top: 1px solid var(--np-border);
+    background-color: var(--np-bg);
+  }
+  @media (min-width: 1025px) {
+    .np-sidebar-foot-narrow {
+      display: none;
     }
   }
 </style>

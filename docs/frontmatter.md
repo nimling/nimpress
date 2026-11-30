@@ -22,6 +22,7 @@ nimpress supports the inclusion of metadata in the frontmatter of a markdown fil
 | `gateDenied` | path or 404 | What a viewer the gate denies gets: a redirect to the path, or the not found page |
 | `link` | string | Absolute url. The file becomes a sidebar entry that opens that url in a new tab and routes to no page of its own |
 | `description` | string | Meta description and search excerpt |
+| `tagline` | string | Short line rendered under the title in the page's sidebar entry, in a smaller font |
 | `order` | number | Sort position inside the parent sidebar group |
 | `icon` | string | Icon field for custom renderers; the sidebar renders `sidebar.icon` |
 | `sidebar` | object | Sidebar group definition: required `name`, optional `icon`, `style`, and `path`, groups the page without changing its URL. `icon` takes literal text or ascii art, inline `<svg>` markup, or a `.svg` path inlined at build time |

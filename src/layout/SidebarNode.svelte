@@ -49,7 +49,11 @@
 {/snippet}
 
 {#snippet nodeText()}
-  <span class="np-node-text" title={node.text}>{node.text}</span>
+  {#if node.tagline}
+    <span class="np-node-text np-node-text-tagline" title={node.text}><span class="np-node-title">{node.text}</span><span class="np-node-tagline">{node.tagline}</span></span>
+  {:else}
+    <span class="np-node-text" title={node.text}>{node.text}</span>
+  {/if}
 {/snippet}
 
 {#snippet outbound()}
@@ -143,6 +147,26 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  .np-node-text-tagline {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px 0;
+  }
+
+  .np-node-title,
+  .np-node-tagline {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .np-node-tagline {
+    color: var(--np-text-muted);
+    font-size: 0.8em;
+    font-weight: 400;
+    line-height: 1.3;
   }
 
   .np-node-icon {
