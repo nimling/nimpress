@@ -1,18 +1,11 @@
 import { existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
-import { dirname, extname, join } from 'node:path'
+import { dirname, join } from 'node:path'
 import type { ModuleFramework, ResolvedNimpressConfig } from '../types'
-import { resolveComponentSource } from './resolve'
+import { frameworkOf, resolveComponentSource, storyHelpers } from './resolve'
 import { collectComponentPages } from './pages'
 import { readComponentStories } from './stories'
 import { parseSourceSchema, writeComponentSchema } from './schema'
-
-function detectFramework(componentFile: string): ModuleFramework | null {
-  const ext = extname(componentFile)
-  if (ext === '.vue') return 'vue'
-  if (ext === '.svelte') return 'svelte'
-  return null
-}
 
 export async function generateAutoStory(
   cwd: string,
@@ -32,13 +25,13 @@ export async function generateAutoStory(
     console.warn(`[nimpress] modules story: no source found for ${system}/${component}`)
     return null
   }
-  const framework = frameworkFlag ?? detectFramework(source.componentFile)
+  const framework = frameworkFlag ?? frameworkOf(source.componentFile)
   if (!framework) {
     throw new Error(
-      `[nimpress] modules story: failed to detect framework for ${source.componentFile}, pass --framework=vue or --framework=svelte`
+      `[nimpress] modules story: failed to detect framework for ${source.componentFile}, pass --framework=vue, --framework=svelte or --framework=react`
     )
   }
-  const helper = framework === 'vue' ? 'vueStory' : 'svelteStory'
+  const helper = storyHelpers[framework]
   const content = `import { ${helper} } from '@nimtech/nimpress/story'
 
 // story: Default
@@ -112,11 +105,11 @@ import { ${component} } from "${pkg ?? system}";
   )
   const source = resolveComponentSource(cwd, resolved.modules, system, component)
   if (source) {
-    const framework = frameworkFlag ?? detectFramework(source.componentFile) ?? systemConfig.framework
+    const framework = frameworkFlag ?? frameworkOf(source.componentFile) ?? systemConfig.framework
     await writeComponentSchema(dir, component, await parseSourceSchema(source.componentFile, framework, component))
     await generateAutoStory(cwd, resolved, system, component, frameworkFlag)
   } else {
-    const helper = systemConfig.framework === 'vue' ? 'vueStory' : 'svelteStory'
+    const helper = storyHelpers[systemConfig.framework]
     await writeFile(
       join(dir, 'default.story.tsx'),
       `import { ${helper} } from '@nimtech/nimpress/story'

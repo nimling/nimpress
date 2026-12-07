@@ -6,7 +6,7 @@ sidebar:
   path: setup
 ---
 
-The component workshop: present a component library inside a nimpress site with live rendering, controls, stories, and docs per component. One system per library, vue and svelte both first class, each system rendered through an isolated iframe harness so the docs app and the components never share a runtime.
+The component workshop: present a component library inside a nimpress site with live rendering, controls, stories, and docs per component. One system per library, vue, svelte and react all first class, each system rendered through an isolated iframe harness so the docs app and the components never share a runtime.
 
 ## Mental model
 
@@ -48,7 +48,7 @@ export default defineConfig({
 })
 ```
 
-1. `framework`: `vue` or `svelte`. Vue systems need `@vitejs/plugin-vue` installed in the consumer; the svelte plugin ships with nimpress.
+1. `framework`: `vue`, `svelte` or `react`. Vue systems need `@vitejs/plugin-vue` installed in the consumer; the svelte plugin ships with nimpress. React systems need `react` and `react-dom` in the consumer and use `@vitejs/plugin-react` when it is installed.
 
 2. `source`: local component tree. Components resolve as `<source>/<Name>/<Name>.<ext>` or `<source>/<Name>.<ext>`, with `data.file` in the page frontmatter as the explicit override for any other layout, including paths outside the source root.
 
@@ -58,7 +58,7 @@ export default defineConfig({
 
 5. The harness mounts the component bare, and everything a library needs around its components is declared. `setup` points at a module bootstrapping the app: the default export carries `install(app)`, run on every created app before mount, and `companion`, a component rendered beside every story; a svelte system exports a function run once. Overlay roots, plugin installs, and providers all arrive through `setup` or the harness, never through discovery.
 
-6. The frame is composed from harness primitives, importable from `@nimtech/nimpress/harness/vue` or `@nimtech/nimpress/harness/svelte`, so you can rearrange it. `ComponentHarness` is the root; `ComponentStory` is where the component under test renders; `ComponentHarnessEffects` applies the toolbar drop shadow to whatever it wraps; `ComponentHarnessOverlay` mounts the system overlay root. The default is `ComponentHarness` around `ComponentHarnessEffects` around `ComponentStory` with `ComponentHarnessOverlay` beside it. Point the `harness` config key at your own component, a `.ts`, `.tsx`, `.vue`, or `.svelte` path, to import these and arrange them yourself, wrapping the story in a layout, reordering, or omitting a piece; nimpress feeds the component, props, slots, and overlay in so `ComponentStory` always resolves. A value story nests its own harness inside the system one through the `harness` field on `vueStory` and `svelteStory`; a render story includes the shared harness component directly in its markup and owns its sizing there. The checkerboard, zoom, and vision filters are workshop chrome around the iframe, not primitives, and stay on the toolbar.
+6. The frame is composed from harness primitives, importable from `@nimtech/nimpress/harness/vue`, `@nimtech/nimpress/harness/svelte` or `@nimtech/nimpress/harness/react`, so you can rearrange it. `ComponentHarness` is the root; `ComponentStory` is where the component under test renders; `ComponentHarnessEffects` applies the toolbar drop shadow to whatever it wraps; `ComponentHarnessOverlay` mounts the system overlay root. The default is `ComponentHarness` around `ComponentHarnessEffects` around `ComponentStory` with `ComponentHarnessOverlay` beside it. Point the `harness` config key at your own component, a `.ts`, `.tsx`, `.vue`, or `.svelte` path, to import these and arrange them yourself, wrapping the story in a layout, reordering, or omitting a piece; nimpress feeds the component, props, slots, and overlay in so `ComponentStory` always resolves. A value story nests its own harness inside the system one through the `harness` field on `vueStory` and `svelteStory`; a render story includes the shared harness component directly in its markup and owns its sizing there. The checkerboard, zoom, and vision filters are workshop chrome around the iframe, not primitives, and stay on the toolbar.
 
 7. The consumer `vite` block merges into the harness config; aliases and plugins follow the components.
 
@@ -117,7 +117,9 @@ export default vueStory({
 
 2. Svelte stories use `svelteStory` and can override `component` for wrapper demos.
 
-3. Props travel base64 encoded in the harness url, so any control state is a shareable link, and the same channel updates the component live without reloads.
+3. React stories use `reactStory`; a slot is passed as a prop, as a node or as a render function as the component types it.
+
+4. Props travel base64 encoded in the harness url, so any control state is a shareable link, and the same channel updates the component live without reloads.
 
 ## The workshop screen
 
@@ -143,7 +145,7 @@ Selecting a story in the sidebar opens the workshop: toolbar, stage, and two pan
 
 The schema file beside the page, `schema.json` or `schema.yml`, one of the two, is the read path: the workshop controls, validation, and mock selection load from it, never from the component source at render time. A prop and its control are one structure: the control tree is the schema projected onto inputs, the value is plain data at every level.
 
-1. The schema is seeded once from the component source and is authored from there: defaults, enums, descriptions, mocks, and narrowing live in the schema, not in the component. The seed reads vue through the `defineProps` destructure or generic with type aliases resolved from the script and sibling `.types.ts` files, slots from the template, emits from `defineEmits`; svelte 5 through the `$props()` destructure with `$bindable` defaults, `Snippet` members as slots, `on*` function members as emits. The file carries `properties`, `required`, `slots`, `emits`, and a `mock` name per member.
+1. The schema is seeded once from the component source and is authored from there: defaults, enums, descriptions, mocks, and narrowing live in the schema, not in the component. The seed reads vue through the `defineProps` destructure or generic with type aliases resolved from the script and sibling `.types.ts` files, slots from the template, emits from `defineEmits`; svelte 5 through the `$props()` destructure with `$bindable` defaults, `Snippet` members as slots, `on*` function members as emits. It reads react from the `<Component>Props` interface, where a member typed `ReactNode` is a slot and an `on<Name>` function is an event. The file carries `properties`, `required`, `slots`, `emits`, and a `mock` name per member.
 
 2. After changing component types, run `nimpress modules update <ref>`. The upsert adds new props, slots, and emits, refreshes a changed type shape on existing members, never overwrites authored fields, fills an empty description from a JSDoc or line comment above the type member, and keeps a member gone from the source in the file, flagged for the author to decide. In `nimpress dev` the upsert runs automatically when a component under a page changes.
 

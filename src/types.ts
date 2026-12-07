@@ -24,7 +24,7 @@ export type BuiltInPageType =
 
 export type PageType = BuiltInPageType | (string & {})
 
-export type ModuleFramework = 'vue' | 'svelte'
+export type ModuleFramework = 'vue' | 'svelte' | 'react'
 
 export interface ModuleSystemConfig {
   /** System identifier, the folder name under the modules route and the value component pages reference in data.system. @example "nimtech" */

@@ -1,14 +1,15 @@
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import type { ComponentPageData, ModulesConfig } from '../types'
+import type { ComponentPageData, ModuleFramework, ModulesConfig } from '../types'
 import { parseVueComponent } from './parse/vue'
 import { parseSvelteComponent } from './parse/svelte'
+import { parseReactComponent } from './parse/react'
 import { findComponentDts } from './parse/dts'
 import { controlToJsonSchema, mockNameFor, formatFor, schemaFromJsonSchema, type ComponentJsonSchema } from './parse/typeMembers'
 import type { ControlSpec } from '../types'
 import { readComponentStories } from './stories'
-import { resolveComponentSource } from './resolve'
+import { componentExts, frameworkOf, resolveComponentSource } from './resolve'
 import { devUpsertSchema, mergeComponentSchema, parseSchemaText, schemaFileIn } from './schema'
 
 export interface BuiltComponentData {
@@ -51,7 +52,7 @@ async function collectImportedTypes(
       if (spec.startsWith('.')) base = resolve(dirname(current.file), spec)
       else if (spec.startsWith('@/') && srcRoot) base = resolve(srcRoot, spec.slice(2))
       if (!base || !isAbsolute(base)) continue
-      const candidates = [base, `${base}.ts`, `${base}.vue`, join(base, 'index.ts')]
+      const candidates = [base, `${base}.ts`, `${base}.tsx`, `${base}.vue`, join(base, 'index.ts')]
       const target = candidates.find((c) => statIsFile(c))
       if (!target) continue
       const key = resolve(target)
@@ -76,7 +77,7 @@ function statIsFile(path: string): boolean {
 export async function parseComponentSchema(
   componentDir: string,
   componentFile: string,
-  framework: 'vue' | 'svelte',
+  framework: ModuleFramework,
   component: string
 ) {
   const text = await readFile(componentFile, 'utf-8')
@@ -91,7 +92,9 @@ export async function parseComponentSchema(
   const parsed =
     framework === 'vue'
       ? parseVueComponent(text, component, extraTypes)
-      : parseSvelteComponent(text, component, extraTypes)
+      : framework === 'svelte'
+        ? parseSvelteComponent(text, component, extraTypes)
+        : parseReactComponent(text, component, extraTypes)
   for (const p of parsed.props as ControlSpec[]) {
     if (!p.format) {
       const f = formatFor(p)
@@ -118,7 +121,9 @@ export async function buildComponentPageData(opts: {
   const watchFiles: string[] = []
 
   if (editable && source) {
-    const framework = source.componentFile.endsWith('.svelte') ? 'svelte' : 'vue'
+    const framework = componentExts[source.systemConfig.framework].some((ext) => source.componentFile.endsWith(ext))
+      ? source.systemConfig.framework
+      : (frameworkOf(source.componentFile) ?? source.systemConfig.framework)
     try {
       await devUpsertSchema(dirname(pageFile), component, source.componentFile, framework)
     } catch (err) {

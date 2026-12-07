@@ -31,7 +31,7 @@ const bannerSchema = z.object({
 
 const moduleSystemSchema = z.object({
   name: z.string(),
-  framework: z.enum(['vue', 'svelte']),
+  framework: z.enum(['vue', 'svelte', 'react']),
   source: z.string().optional(),
   package: z.string().optional(),
   version: z.string().optional(),

@@ -612,7 +612,8 @@
             "type": "string",
             "enum": [
               "vue",
-              "svelte"
+              "svelte",
+              "react"
             ],
             "description": "Component framework of this system."
           },

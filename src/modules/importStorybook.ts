@@ -6,6 +6,7 @@ import type { ModuleFramework, ResolvedNimpressConfig } from '../types'
 import { readBalanced } from './parse/typeMembers'
 import { findComponentDts, parseDtsSchema } from './parse/dts'
 import { mergeSchemaLayer, parseSourceSchema, writeComponentSchema } from './schema'
+import { componentExts, storyHelpers } from './resolve'
 
 export interface ImportOptions {
   source?: string
@@ -318,7 +319,7 @@ export async function importStorybook(
   const systemConfig = resolved.modules.systems[system]
   if (!systemConfig) throw new Error(`[nimpress] modules import: unknown system ${system}`)
   const framework: ModuleFramework = systemConfig.framework
-  const ext = framework === 'vue' ? '.vue' : '.svelte'
+  const ext = componentExts[framework][0]
   const docsRoot = join(cwd, resolved.contentDir, 'components')
   const pkg = systemConfig.package
   const matcher = opts.match ? new RegExp(opts.match) : null
@@ -507,7 +508,7 @@ async function importFromStories(
     const dir = join(docsRoot, group, component)
     await mkdir(dir, { recursive: true })
     await writeFile(join(dir, 'index.md'), pageMarkdown(system, component, pagePkg, fileRel))
-    const sourceExt = framework === 'vue' ? '.vue' : '.svelte'
+    const sourceExt = componentExts[framework][0]
     const sourceCandidates = fileRel
       ? [resolve(sourceRoot, fileRel)]
       : [
@@ -569,7 +570,7 @@ function storySource(
   story: MinedStory,
   module: StoryModule
 ): string {
-  const helper = framework === 'vue' ? 'vueStory' : 'svelteStory'
+  const helper = storyHelpers[framework]
   if (story.renderFn) {
     return `import { ${helper} } from '@nimtech/nimpress/story'
 ${module.imports}

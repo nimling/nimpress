@@ -4,12 +4,15 @@ import { dirname, extname, join, relative, sep } from 'node:path'
 import type { ModuleFramework, ResolvedNimpressConfig } from '../types'
 import { collectComponentPages } from './pages'
 import { readComponentStories } from './stories'
-import { resolveComponentSource } from './resolve'
+import { resolveComponentSource, storyHelpers } from './resolve'
 import { flushDiagnostics, parseSourceSchema, parseSchemaText, recordDiagnostics, schemaCoaching, schemaFileIn } from './schema'
 import { schemaToJsonSchema, type ComponentJsonSchema, type ControlJsonSchema } from './parse/typeMembers'
 
-const helperFor: Record<ModuleFramework, string> = { vue: 'vueStory', svelte: 'svelteStory' }
-const foreignExtFor: Record<ModuleFramework, string> = { vue: '.svelte', svelte: '.vue' }
+const foreignExtFor: Record<ModuleFramework, string[]> = {
+  vue: ['.svelte'],
+  svelte: ['.vue'],
+  react: ['.vue', '.svelte']
+}
 
 function schemaHint(component: string): string {
   return `run nimpress modules update ${component}`
@@ -105,8 +108,8 @@ export async function lintModules(
       continue
     }
     const framework = systemConfig.framework
-    const wrongHelper = helperFor[framework === 'vue' ? 'svelte' : 'vue']
-    const foreignExt = foreignExtFor[framework]
+    const wrongHelpers = Object.values(storyHelpers).filter((helper) => helper !== storyHelpers[framework])
+    const foreignExts = foreignExtFor[framework]
     for (const page of pages) {
       if (page.system !== name) continue
       const dir = dirname(page.pageFile)
@@ -125,18 +128,20 @@ export async function lintModules(
           continue
         }
         if (/\bharness\s*:/.test(raw) || /\brender\s*:/.test(raw)) propsExempt.add(file)
-        if (raw.includes(wrongHelper)) {
-          problems.push(`${label}/${file}: uses ${wrongHelper} inside the ${framework} system ${name}`)
+        for (const wrongHelper of wrongHelpers) {
+          if (raw.includes(wrongHelper)) {
+            problems.push(`${label}/${file}: uses ${wrongHelper} inside the ${framework} system ${name}`)
+          }
         }
         for (const match of raw.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
-          if (extname(match[1]) === foreignExt) {
+          if (foreignExts.includes(extname(match[1]))) {
             problems.push(`${label}/${file}: imports ${match[1]} inside the ${framework} system ${name}`)
           }
         }
       }
 
       const source = resolveComponentSource(cwd, resolved.modules, name, page.component, page.file)
-      if (source && extname(source.componentFile) === foreignExt) {
+      if (source && foreignExts.includes(extname(source.componentFile))) {
         problems.push(
           `${label}: component file ${relative(cwd, source.componentFile)} mismatches the ${framework} system ${name}`
         )

@@ -204,7 +204,8 @@ window.addEventListener('dblclick', (event) => {
 }
 
 function componentLoader(target: HarnessTarget): string {
-  const pick = target.named ? `mod[${JSON.stringify(target.component)}]` : 'mod.default ?? mod'
+  const named = `mod[${JSON.stringify(target.component)}]`
+  const pick = target.named ? named : `mod.default ?? ${named} ?? mod`
   return `let ComponentRef = null
 async function ensureComponent() {
   if (!ComponentRef) {
@@ -397,6 +398,98 @@ parent.postMessage({ type: 'nimpress:ready' }, '*')
 `
 }
 
+function slotKinds(target: HarnessTarget): Record<string, 'node' | 'render'> {
+  if (!target.schemaFile || !existsSync(target.schemaFile)) return {}
+  let raw: ComponentJsonSchema
+  try {
+    raw = parseSchemaText(readFileSync(target.schemaFile, 'utf-8'), target.schemaFile.endsWith('.yml') ? 'yml' : 'json')
+  } catch {
+    return {}
+  }
+  const out: Record<string, 'node' | 'render'> = {}
+  for (const slot of schemaFromJsonSchema(target.component, raw).slots) {
+    out[slot.name] = /=>/.test(slot.type ?? '') ? 'render' : 'node'
+  }
+  return out
+}
+
+function reactEntry(target: HarnessTarget, css: string[], setup: string | undefined, harness: string | undefined, defaults: Record<string, unknown>): string {
+  const cssImports = css.map((c) => `import ${JSON.stringify(c)}`).join('\n')
+  const harnessImport = harness
+    ? `import HarnessOverride from ${JSON.stringify(harness)}`
+    : 'const HarnessOverride = null'
+  return `import { createElement } from 'react'
+import { createRoot } from 'react-dom/client'
+import { DefaultHarness, HarnessRoot, createHarnessContext } from '@nimtech/nimpress/harness/react'
+${cssImports}
+${setupImport(setup)}
+${harnessImport}
+
+${messageBridge()}
+${storyRegistry(target)}
+${componentLoader(target)}
+
+const setupDef = typeof harnessSetup === 'function' ? await harnessSetup() : harnessSetup
+const Harness = HarnessOverride ?? DefaultHarness
+const ctx = createHarnessContext()
+if (setupDef && setupDef.companion) ctx.set({ overlay: setupDef.companion })
+const isRenderStory = activeStoryDef && (activeStoryDef.component || typeof activeStoryDef.render === 'function')
+
+const requiredDefaults = ${JSON.stringify(defaults)}
+const slotKinds = ${JSON.stringify(slotKinds(target))}
+const storyProps = activeStoryDef && activeStoryDef.props ? activeStoryDef.props : {}
+const storySlots = activeStoryDef && activeStoryDef.slots ? activeStoryDef.slots : {}
+
+function cloneValue(value) {
+  try { return structuredClone(value) } catch { return value }
+}
+
+function buildProps() {
+  const props = structuredClone(state.props)
+  if (!state.controlled) {
+    for (const [prop, value] of Object.entries(storyProps)) {
+      if (props[prop] === undefined) props[prop] = cloneValue(value)
+    }
+    for (const [prop, value] of Object.entries(requiredDefaults)) {
+      if (props[prop] === undefined) props[prop] = cloneValue(value)
+    }
+  }
+  materializeFns(props)
+  for (const [name, source] of emitEntries(state.emits)) {
+    props[name] = bindEmit(name, source)
+  }
+  const slotSource = state.controlled ? state.slots : { ...storySlots, ...state.slots }
+  for (const [name, html] of Object.entries(slotSource)) {
+    const node = createElement('span', { dangerouslySetInnerHTML: { __html: String(html) } })
+    props[name] = slotKinds[name] === 'render' ? () => node : node
+  }
+  return props
+}
+
+function sync() {
+  ctx.set(isRenderStory ? { shadow: state.shadow } : { shadow: state.shadow, props: buildProps() })
+}
+globalThis.__nimpressSync = sync
+
+try {
+  const component = isRenderStory
+    ? (activeStoryDef.component ?? activeStoryDef.render)
+    : await ensureComponent()
+  ctx.set({ component })
+  sync()
+  const StoryHarness = activeStoryDef && activeStoryDef.harness ? activeStoryDef.harness : null
+  createRoot(document.getElementById('stage')).render(
+    createElement(HarnessRoot, { ctx, harness: Harness, storyHarness: StoryHarness })
+  )
+} catch (err) {
+  console.error(err)
+  document.getElementById('host').innerText = String(err)
+  parent.postMessage({ type: 'nimpress:error', message: String(err) }, '*')
+}
+parent.postMessage({ type: 'nimpress:ready' }, '*')
+`
+}
+
 function requiredDefaults(target: HarnessTarget): Record<string, unknown> {
   if (!target.schemaFile || !existsSync(target.schemaFile)) return {}
   let raw: ComponentJsonSchema
@@ -423,9 +516,9 @@ export function harnessEntrySource(
   harness: string | undefined
 ): string {
   const defaults = requiredDefaults(target)
-  return framework === 'vue'
-    ? vueEntry(target, css, setup, harness, defaults)
-    : svelteEntry(target, css, setup, harness, defaults)
+  if (framework === 'vue') return vueEntry(target, css, setup, harness, defaults)
+  if (framework === 'svelte') return svelteEntry(target, css, setup, harness, defaults)
+  return reactEntry(target, css, setup, harness, defaults)
 }
 
 export function harnessHtml(component: string, scriptSrc: string, cssHrefs: string[]): string {
@@ -461,6 +554,16 @@ export async function loadFrameworkPlugin(cwd: string, framework: ModuleFramewor
     return svelte()
   }
   const req = createRequire(join(cwd, 'package.json'))
+  if (framework === 'react') {
+    try {
+      const reactPath = req.resolve('@vitejs/plugin-react')
+      const reactMod = await import(pathToFileURL(reactPath).href)
+      const react = (reactMod.default ?? reactMod) as () => PluginOption
+      return react()
+    } catch {
+      return []
+    }
+  }
   let resolvedPath: string
   try {
     resolvedPath = req.resolve('@vitejs/plugin-vue')
@@ -699,8 +802,13 @@ export async function harnessViteConfig(
     plugins: [harnessPlugin(cwd, resolvedConfig, system, targets, base), framework, chunkCycleGuard()],
     optimizeDeps: {
       entries: scanEntries,
-      include: systemConfig.framework === 'vue' ? ['vue'] : [],
-      exclude: ['@nimtech/nimpress/harness/vue', '@nimtech/nimpress/harness/svelte']
+      include:
+        systemConfig.framework === 'vue'
+          ? ['vue']
+          : systemConfig.framework === 'react'
+            ? ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime']
+            : [],
+      exclude: ['@nimtech/nimpress/harness/vue', '@nimtech/nimpress/harness/svelte', '@nimtech/nimpress/harness/react']
     },
     server: {
       host: '127.0.0.1',
@@ -712,6 +820,7 @@ export async function harnessViteConfig(
         clientPort: harnessPort(modules, system)
       }
     },
+    ...(systemConfig.framework === 'react' ? { esbuild: { jsx: 'automatic' as const } } : {}),
     build: {
       outDir: join(outDir(cwd, resolvedConfig), routeBase.replace(/^\//, ''), system),
       emptyOutDir: true,

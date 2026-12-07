@@ -88,7 +88,7 @@ nimpress modules update <ref> --component=<ref> --system=nimtech
 
 3. `lint` checks the systems, the schemas, and the stories, and is the check to run after touching a component page.
 
-4. `story` with a component name writes one auto story, and with no name writes an auto story for every component of the system. `--framework=vue` or `--framework=svelte` overrides the framework the system declares.
+4. `story` with a component name writes one auto story, and with no name writes an auto story for every component of the system. `--framework=vue`, `--framework=svelte` or `--framework=react` overrides the framework the system declares.
 
 5. `stories <Component>` lists that component's stories in every system that carries it, matched without case, one line per story: system, component, story id, and the harness route `/_components/<system>/<Component>/?story=<id>` that renders that story alone. The story id is the file stem; the harness renders the default export of that file, so one file is one story. With no component it prints every component and its story count per system. `--system=` narrows it, `--json` prints the routes as json. It is the only answer to which stories exist and where each one renders; never read the generated harness entry for it.
 

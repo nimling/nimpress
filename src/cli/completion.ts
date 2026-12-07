@@ -26,7 +26,7 @@ const systemFlag: CompletionFlag = {
 const frameworkFlag: CompletionFlag = {
   name: '--framework',
   value: true,
-  describe: 'vue or svelte, overriding the framework of the system'
+  describe: 'vue, svelte or react, overriding the framework of the system'
 }
 
 export const commands: CompletionCommand[] = [

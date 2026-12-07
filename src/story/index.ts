@@ -16,3 +16,7 @@ export function vueStory(definition: StoryDefinition): StoryDefinition {
 export function svelteStory(definition: StoryDefinition): StoryDefinition {
   return definition
 }
+
+export function reactStory(definition: StoryDefinition): StoryDefinition {
+  return definition
+}
